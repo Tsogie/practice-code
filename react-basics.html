@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+
+  <head>
+    <title>ChatBot</title>
+    <link rel="stylesheet" href="https://unpkg.com/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css">
+
+  </head>
+
+  <body class="d-flex justify-content-center vh-100 pt-5">
+
+
+        <div class="js-container">
+        </div>
+
+    <script src="https://unpkg.com/supersimpledev/react.js"></script>
+    <script src="https://unpkg.com/supersimpledev/react-dom.js"></script>
+
+    <script src="https://unpkg.com/supersimpledev/babel.js"></script>
+    <script type="text/babel">
+    
+      function ChatField(){
+        return <>
+          <input placeholder="Enter a message to ChatBot" size="30" />
+          <button>Enter</button>
+        </>
+      }
+
+      function ChatMessage(props){
+        //this is shorter shortcut
+        //function ChatMessage({ message, sender})
+        //this is shortcut for below  2 lines 
+        // const { message, sender } = props;
+        const sender = props.sender;
+        const message = props.message;
+        
+        return(
+          <div class="container p-10">
+            <br />
+
+            {sender === 'robot' && (
+              <img src="resources/images/robot.png" width="50" />
+            )}
+
+            {message}
+
+            {sender === 'user' && (
+              <img src="resources/images/user.png" width="50" />
+            )}
+          </div>
+        );
+        
+
+      }
+      function App(){
+        return (
+          <>
+            <ChatField />
+            <ChatMessage 
+              message="hello chatbot" 
+              sender="user" />
+            <ChatMessage 
+              message="hi how can i help you" 
+              sender="robot" />
+            <ChatMessage 
+              message="can you get me today date" 
+              sender="user" />
+            <ChatMessage 
+              message="sure" 
+              sender="robot" />
+          </>
+        );
+      }
+     
+      const container = document.querySelector('.js-container');
+      const root = ReactDOM.createRoot(container);
+      root.render(<App />);
+
+    
+    </script>
+  </body>
+
+</html>
