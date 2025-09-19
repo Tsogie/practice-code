@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+
+  <head>
+    <title>Exercise-4</title>
+    <link rel="stylesheet" href="https://unpkg.com/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css">
+    <style>
+      body{
+        font-size: 13px;
+      }
+      .green-button{
+        background-color: rgb(25, 135, 84);
+        color: white;
+        border: none;
+        border-radius: 5px;
+        padding: 10px 20px;
+      }
+      .red-button{
+        background-color: rgb(220, 53, 69);
+        color: white;
+        border: none;
+        border-radius: 5px;
+        padding: 10px 20px;
+      }
+      .form-button{
+        background-color: rgb(0, 123, 255);
+        color: white;
+        border: none;
+        border-radius: 5px;
+        padding: 10px 20px;
+        margin-right: 5px;
+        margin-top:10px;
+
+      }
+      .input-field{
+        border-radius: 5px;
+        padding: 10px 20px;
+        margin-top: 5px;
+        border-width: 1px;
+        margin-right: 5px;
+      }
+      .show-button{
+        border-radius: 5px;
+        padding: 10px 20px;
+        border: none;
+      }
+      .button-container{
+        display: flex;
+        gap: 5px;
+        
+      }
+      .count-buttons{
+        justify-content: center;
+        
+        background-color: rgb(25, 135, 84);
+        color: white;
+        border: none;
+        padding: 10px 20px;
+      }
+    </style>
+  </head>
+
+  <body class="d-flex justify-content-center pt-5">
+
+
+    <div class="js-container">
+    </div>
+
+    <script src="https://unpkg.com/supersimpledev/react.js"></script>
+    <script src="https://unpkg.com/supersimpledev/react-dom.js"></script>
+
+    <script src="https://unpkg.com/supersimpledev/babel.js"></script>
+    <script type="text/babel">
+    
+    function Button(){
+      const[booleanOn, setBoolean] = React.useState(true);
+      
+      function changeState(){
+        setBoolean(booleanOn === true? false: true);
+      }
+      
+      return (<button className={booleanOn === true
+      ? 'green-button'
+      : 'red-button'} onClick={changeState}> {booleanOn === true? 'ON': 'OFF'} </button>);
+     
+    }
+
+    function LogInFrom(){
+
+      const[showPass, setShowPass] = React.useState(true);
+
+      function changeState(){
+        setShowPass(showPass === true? false: true);
+      }
+      return<>
+      
+        <h2>Hello, welcome to my website</h2>
+        <input className="input-field" type="text" placeholder="Email"/>
+        <br />
+        <input className="input-field" type={showPass === true? 'password' : 'text'} placeholder="Password"/>
+        <button className="show-button" onClick={changeState}> {showPass === true? 'Show': 'Hide'} </button>
+        <br />
+        <button className="form-button">Login</button>
+        <button className="form-button">Sign up</button>
+      </>
+    }
+
+  
+    function App(){
+      
+      const[count, setCount] = React.useState(0);
+      const buttonRef = React.useRef();
+
+      function increment(){
+        setCount(count + 1);
+      }
+
+      function resetCount(){
+        setCount(0);
+      }
+
+      function autoClick(){
+        setInterval(()=>{
+          const buttonElem = buttonRef.current;
+          if(buttonElem){
+            buttonElem.click();
+          }
+        }, 1000);
+      }
+
+      return (
+        <>
+          <Button />
+          <LogInFrom />
+          <br />  <br /> 
+          <div className="button-container">
+            <button className="count-buttons" onClick={increment} ref={buttonRef}>Clicked {count} {count === 1? 'time' : 'times'}</button>
+            <button className="count-buttons" onClick={resetCount}>Reset</button>
+            <button className="count-buttons" onClick={autoClick}>Auto Click</button>
+          </div>
+          </>
+      );
+
+    }
+     
+    const container = document.querySelector('.js-container');
+    const root = ReactDOM.createRoot(container);
+    root.render(<App />);
+
+    </script>
+  </body>
+
+</html>
