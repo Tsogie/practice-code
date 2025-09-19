@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+
+  <head>
+    <title>ChatBot</title>
+    <link rel="stylesheet" href="https://unpkg.com/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css">
+
+  </head>
+
+  <body class="d-flex justify-content-center pt-5">
+
+
+    <div class="js-container">
+    </div>
+
+    <script src="https://unpkg.com/supersimpledev/react.js"></script>
+    <script src="https://unpkg.com/supersimpledev/react-dom.js"></script>
+
+    <script src="https://unpkg.com/supersimpledev/babel.js"></script>
+    <script type="text/babel">
+    
+    function ButtonCount({value, setValue}){
+
+      function increment(){
+          setValue(value + 1);
+        }
+
+      if(value === 1) 
+        return (
+        <button onClick={increment}>          
+          Clicked {value} time
+        </button>
+        );
+      else 
+        return (
+          <button onClick={increment}>          
+            Clicked {value} times
+          </button>
+        );
+      
+    }
+  
+    function ResetButton({value, setValue}){
+      function resetValue(){
+        setValue(0);
+      }
+      return (
+        <button onClick={resetValue}>Reset</button>
+      );
+    }
+
+    function InputFieldDisplay(){
+      const [input, setInput] = React.useState('');
+      function changeText(event){
+        setInput(event.target.value);
+      }
+      function resetText(){
+        setInput('');
+      }
+      function displayExample(){
+        setInput("Alice");
+      }
+      return <>
+        <input type="text" placeholder="Enter a text" onChange={changeText} value={input}/>
+        <button onClick={resetText}>Reset</button>
+        <button onClick={displayExample}>Example</button>
+        <p> {input} </p>
+      </>
+    }
+    function App(){
+      //lifting the state to display same count
+      const[value, setValue] = React.useState(0);
+      
+      return (
+        <>
+          <ButtonCount value={value} setValue={setValue} />
+          <ButtonCount value={value} setValue={setValue} />
+          <ResetButton value={value} setValue={setValue} />
+          <br /> <br />
+          <InputFieldDisplay />
+        </>
+      );
+    }
+     
+    const container = document.querySelector('.js-container');
+    const root = ReactDOM.createRoot(container);
+    root.render(<App />);
+
+    
+    </script>
+  </body>
+
+</html>

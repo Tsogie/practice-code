@@ -16,13 +16,61 @@
     <script src="https://unpkg.com/supersimpledev/react.js"></script>
     <script src="https://unpkg.com/supersimpledev/react-dom.js"></script>
 
+    <script src="https://unpkg.com/supersimpledev@8.6.4/chatbot.js"></script>
+
     <script src="https://unpkg.com/supersimpledev/babel.js"></script>
     <script type="text/babel">
     
-      function ChatField(){
+      function ChatField({chatMessages, setChatMessages}){
+
+        const [inputText, setInputText] = React.useState('');
+
+        function saveInputText(event){
+         setInputText(event.target.value);
+        }
+        function handleKeyDown(event){
+          if(event.key === 'Enter')
+          sendMessage();
+          else if(event.key === 'Escape')
+          setInputText('');
+        }
+
+        //lifting the state up to outer component to share the resources.
+        //app component-> chat input component, chat messages component.
+        function sendMessage(){
+          const newChatMessages = [
+            ...chatMessages, 
+            {
+              message: inputText,
+              sender: 'user',
+              id: crypto.randomUUID()
+            }];
+          
+          setChatMessages(newChatMessages);
+
+          //using chatbox external library to get response from chatbot
+          const response = Chatbot.getResponse(inputText);
+        
+
+          setChatMessages([
+            ...newChatMessages, 
+            {
+              message: response,
+              sender: 'robot',
+              id: crypto.randomUUID()
+            }]);
+
+          setInputText('');
+        }
+       
         return <>
-          <input placeholder="Enter a message to ChatBot" size="30" />
-          <button>Enter</button>
+          <input 
+            placeholder="Enter a message to ChatBot" 
+            size="30" 
+            onChange={saveInputText}
+            onKeyDown={handleKeyDown} 
+            value={inputText}/>
+          <button onClick={sendMessage}>Enter</button>
         </>
       }
 
@@ -35,7 +83,7 @@
         const message = props.message;
         
         return(
-          <div class="container p-10">
+          <div className="container p-10">
             <br />
 
             {sender === 'robot' && (
@@ -49,25 +97,74 @@
             )}
           </div>
         );
-        
-
       }
+
+      function ChatComponent({chatMessages}){
+        //1.Saving objects to array
+        //get the text from text box using react feature is recommended
+
+        // const [chatMessages, setChatMessages]  = React.useState([
+        //   {
+        //     message: 'hello chatbot',
+        //     sender: 'user',
+        //     id: 'id1'
+        //   },
+        //   {
+        //     message: 'hi how can i help you',
+        //     sender: 'robot',
+        //     id: 'id2'
+        //   }
+        // ]);
+
+        //array destructuring
+        // const [chatMessages, setChatMessages] = stateArray;
+        // const chatMessages = stateArray[0];
+        // const setChatMessages = stateArray[1];
+        
+        
+        //2.Generating html for each object
+        //using array-map hiine. each value of array, convert it into chatMessage components
+        //returning one fragment consists of 4 ChatMessage components, each is in one div
+        return(
+          <>
+            {chatMessages.map((chatMess) => {
+              return(
+                <ChatMessage 
+                  message={chatMess.message} 
+                  sender={chatMess.sender}
+                  key={chatMess.id}
+                />
+              );
+            })}
+          </>
+        );
+      }
+
       function App(){
+        //sharing state using props
+        const [chatMessages, setChatMessages]  = React.useState([
+          {
+            message: 'hello chatbot',
+            sender: 'user',
+            id: 'id1'
+          },
+          {
+            message: 'hi how can i help you',
+            sender: 'robot',
+            id: 'id2'
+          }
+        ]);
+        
         return (
           <>
-            <ChatField />
-            <ChatMessage 
-              message="hello chatbot" 
-              sender="user" />
-            <ChatMessage 
-              message="hi how can i help you" 
-              sender="robot" />
-            <ChatMessage 
-              message="can you get me today date" 
-              sender="user" />
-            <ChatMessage 
-              message="sure" 
-              sender="robot" />
+            <ChatField 
+              chatMessages={chatMessages} 
+              setChatMessages={setChatMessages} 
+            />
+            <ChatComponent
+              chatMessages={chatMessages} 
+            />
+            
           </>
         );
       }
