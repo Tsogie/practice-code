@@ -35,6 +35,8 @@
         //getting messages container using useRef instead DOM, to scroll automatically when chat 
         //length reaches full screen
         const chatMessagesRef = useRef(null);
+       
+
         useEffect(()=>{
           const containerElem = chatMessagesRef.current;
           if(containerElem){
@@ -50,6 +52,7 @@
                 <ChatMessage 
                   message={chatMess.message} 
                   sender={chatMess.sender}
+                  time={chatMess.time}
                   key={chatMess.id}
                 />
               );

@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import {Chatbot} from 'supersimpledev';
+import dayjs from 'dayjs';
 import './ChatField.css';
 
 export function ChatField({chatMessages, setChatMessages}){
@@ -24,7 +25,8 @@ export function ChatField({chatMessages, setChatMessages}){
             {
               message: inputText,
               sender: 'user',
-              id: crypto.randomUUID()
+              id: crypto.randomUUID(),
+              time: dayjs().valueOf()
             }];
           
           setChatMessages(newChatMessages);
@@ -38,7 +40,8 @@ export function ChatField({chatMessages, setChatMessages}){
             {
               message: response,
               sender: 'robot',
-              id: crypto.randomUUID()
+              id: crypto.randomUUID(),
+              time: dayjs().valueOf()
             }]);
 
           setInputText('');
