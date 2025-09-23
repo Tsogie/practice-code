@@ -1,6 +1,5 @@
-import './header.css';
 import './HomePage.css';
-import { Header } from './Header';
+import { Header } from '../components/Header';
 export function HomePage(){
     return (
         <>
@@ -159,7 +158,7 @@ export function HomePage(){
                 </div>
             </div>
             </div>
-            
+
         </>
     );
 }

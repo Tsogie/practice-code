@@ -1,5 +1,5 @@
 
-import { Header } from './Header';
+import { Header } from '../components/Header';
 import './CheckoutPage.css';
 
 export function CheckoutPage(){
