@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
@@ -51,5 +52,18 @@ public class ProductController {
         // Return the image resource with proper content type
         return ResponseEntity.ok().body(resource);
     }
+
+    //to save all product to database at once
+
+    @PostMapping("/bulk")
+    public ResponseEntity<List<ProductDto>> addProductsFromJson() {
+        try {
+            List<ProductDto> addedProducts = productsService.addProductsFromFile();
+            return new ResponseEntity<>(addedProducts, HttpStatus.CREATED);
+        } catch (IOException e) {
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
 
 }
