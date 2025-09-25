@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+
+  <head>
+    <title>Exercise-2</title>
+    <link rel="stylesheet" href="https://unpkg.com/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css">
+
+  </head>
+
+  <body class="d-flex justify-content-center pt-5">
+
+
+    <div class="js-container">
+    </div>
+
+    <script src="https://unpkg.com/supersimpledev/react.js"></script>
+    <script src="https://unpkg.com/supersimpledev/react-dom.js"></script>
+
+    <script src="https://unpkg.com/supersimpledev/babel.js"></script>
+    <script type="text/babel">
+    
+    function LogInField(){
+      return(
+        <>
+          <input placeholder="Email" size="20" />
+          <br />
+          <input placeholder="Password" size="20" />
+          <br />
+          <button>Login</button>
+          <button>Sign up</button>
+        </>
+      );
+    } 
+
+    //herew discount baiwal ehnii conditioniig hii, bhgu bol daraagiinh ni true bolno
+    //it is ternary operator const result = value1 ? value2 : value3;
+    function Product({name, price, discount, imageSrc}){
+      return(
+        <div class="container card">
+          <img src={imageSrc} width="150" />
+          <p>Name {name}</p>
+          {discount ? <del><p>Price: ${price}</p></del> : <p>Price: ${price}</p>}
+          {discount && (<p>Discount: ${discount}</p>)}
+          <button>Add to Cart</button>
+        </div>
+      );
+    }
+    function App(){
+      return (
+        <>
+        <p>Hello, welcome</p>
+        <LogInField />
+        <div class="d-flex justify-content-center pt-5 gap-5" >
+          <br/><br/>
+          <Product 
+            name="Tennis Ball" 
+            price="6" 
+            imageSrc="resources/images/tennis-balls.png"/>
+          <br/><br/>
+          <Product 
+            name="Plain T-shirt" 
+            price="50" 
+            imageSrc="resources/images/plain-t-shirt.png"/>
+            <br/><br/>
+          <Product 
+            name="Cotton socks" 
+            price="50" 
+            discount="10" 
+            imageSrc="resources/images/cotton-socks.png"/>
+        </div>
+        </>
+      );
+    }
+     
+    const container = document.querySelector('.js-container');
+    const root = ReactDOM.createRoot(container);
+    root.render(<App />);
+
+    
+    </script>
+  </body>
+
+</html>
