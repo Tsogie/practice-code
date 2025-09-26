@@ -14,7 +14,9 @@ export function CheckoutPage(){
           <div className="page-title">Review your order</div>
 
           <div className="checkout-grid">
+
             <div className="order-summary">
+              
               <div className="cart-item-container">
                 <div className="delivery-date">
                   Delivery date: Tuesday, June 21
@@ -164,6 +166,7 @@ export function CheckoutPage(){
                   </div>
                 </div>
               </div>
+
             </div>
 
             <div className="payment-summary">
@@ -200,6 +203,7 @@ export function CheckoutPage(){
                   Place your order
                 </button>
             </div>
+
           </div>
         </div>
       </>
