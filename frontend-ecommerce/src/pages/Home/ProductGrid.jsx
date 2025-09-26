@@ -1,4 +1,4 @@
-
+import { formatMoney } from '../../utils/money';
 
 export function ProductGrid({ products }){
 
@@ -27,7 +27,7 @@ export function ProductGrid({ products }){
                         </div>
 
                         <div className="product-price">
-                            ${(oneProduct.priceCents/100).toFixed(2)}
+                            {formatMoney(oneProduct.priceCents)}
                         </div>
 
                         <div className="product-quantity-container">
