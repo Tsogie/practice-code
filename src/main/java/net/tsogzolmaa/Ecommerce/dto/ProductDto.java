@@ -16,10 +16,10 @@ import java.util.UUID;
 public class ProductDto {
 
     private String id;
-
     private String image;
     private String name;
     private Rating rating;
     private double priceCents;
     private List<String> keywords;
+
 }
