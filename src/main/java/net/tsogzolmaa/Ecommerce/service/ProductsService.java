@@ -24,11 +24,15 @@ public interface ProductsService {
 
     Cart addNewCartById(Long cartId);
 
-    List<Cart> getAllCart();
+    Cart getAllCart(Long cartId);
 
     DeliveryOption addNewDeliveryOption(DeliveryOption deliveryOption);
 
     void deleteCartById(Long cartId);
+
+    List<CartItemDto> getItemsInCart(Long cartId, String expand);
+
+    List<DeliveryOption> getAllDeliveryOptions();
 
     //List<EmployeeDto> getAllEmployees();
     //EmployeeDto createEmployee(EmployeeDto employeeDto);

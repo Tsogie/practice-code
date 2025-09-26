@@ -149,9 +149,31 @@ public class ProductServiceImpl implements ProductsService {
     }
 
     @Override
-    public List<Cart> getAllCart(){
-        List<Cart> cartList = cartRepository.findAll();
-        return cartList;
+    public Cart getAllCart(Long cartId){
+        Cart cart = cartRepository.findById(cartId).orElse(new Cart());
+        return cart;
+    }
+
+    @Override
+    public List<CartItemDto> getItemsInCart(Long cartId, String expand) {
+        Cart cart = cartRepository.findById(cartId).orElse(new Cart());
+        List<CartItem> cartItems = cart.getItems();
+
+//        List<CartItem> cartItemList = cartItemDtoList.stream().map((oneCartItemDto)
+//                ->cartItemMapper.mapToCartItem(oneCartItemDto)).collect(Collectors.toList());
+
+
+        List<CartItemDto> cartItemDtoList = cartItems.stream()
+                .map((oneCartItem)
+                        -> cartItemMapper.mapToDto(oneCartItem, expand)).toList();
+        return cartItemDtoList;
+
+    }
+
+    @Override
+    public List<DeliveryOption> getAllDeliveryOptions() {
+        List<DeliveryOption> deliveryOptions = deliveryOptionRepository.findAll();
+        return deliveryOptions;
     }
 
     @Override
@@ -165,5 +187,7 @@ public class ProductServiceImpl implements ProductsService {
     public void deleteCartById(Long cartId) {
         cartRepository.deleteById(cartId);
     }
+
+
 
 }

@@ -2,6 +2,7 @@ package net.tsogzolmaa.Ecommerce.controller;
 
 import net.tsogzolmaa.Ecommerce.dto.CartItemDto;
 import net.tsogzolmaa.Ecommerce.entity.Cart;
+import net.tsogzolmaa.Ecommerce.entity.CartItem;
 import net.tsogzolmaa.Ecommerce.entity.DeliveryOption;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
@@ -20,27 +21,28 @@ import java.util.List;
 @CrossOrigin("*")
 @RestController
 @AllArgsConstructor
-@RequestMapping("/api/products")
+@RequestMapping("/api")
 public class ProductController {
 
     private ProductsService productsService;
 
-    //http://localhost:3000/api/products
+    //http://localhost:3000/api
     @PostMapping
     public ResponseEntity<ProductDto> addProduct(@RequestBody ProductDto productDto) {
         ProductDto addedProductDto = productsService.addProduct(productDto);
         return new ResponseEntity<>(addedProductDto, HttpStatus.CREATED);
     }
 
+
     //http://localhost:3000/api/products
-    @GetMapping
+    @GetMapping("/products")
     public ResponseEntity<List<ProductDto>> getAllProducts() {
         List<ProductDto> productDtoList = productsService.getAllProducts();
         return new ResponseEntity<>(productDtoList, HttpStatus.OK);
     }
 
     // This endpoint will return the image for a given product URL
-    @GetMapping("/images/products/{imageName}")
+    @GetMapping("/images/{imageName}")
     public ResponseEntity<Resource> getImage(@PathVariable String imageName) throws Exception {
         // Define the directory where images are stored
         Path path = Paths.get("src/main/resources/static/images/products/" + imageName);
@@ -60,7 +62,7 @@ public class ProductController {
     //to save all product to database at once
 
     //http://localhost:3000/api/products/bulk
-    @PostMapping("/bulk")
+    @PostMapping("products/bulk")
     public ResponseEntity<List<ProductDto>> addProductsFromJson() {
         try {
             List<ProductDto> addedProducts = productsService.addProductsFromFile();
@@ -71,23 +73,26 @@ public class ProductController {
     }
 
     //creating a new cart
-    //http://localhost:3000/api/products/cart/{id}
+    //http://localhost:3000/api/cart/{id}
     @PostMapping("/cart/{cartId}")
     public ResponseEntity<Cart> addNewCartById(@PathVariable Long cartId){
         Cart newCart = productsService.addNewCartById(cartId);
         return new ResponseEntity<>(newCart, HttpStatus.OK);
     }
 
+    //??????
     //GET API to get all carts
-    //http://localhost:3000/api/products/carts
-    @GetMapping("/carts")
-    public ResponseEntity<List<Cart>>  getAllCart() {
-        List<Cart> cartList = productsService.getAllCart();
-        return new ResponseEntity<>(cartList, HttpStatus.OK);
+    //but detail endees garna ghdee neg object, make it array of object cart items bolgoh
+    //http://localhost:3000/api/carts/{cartId}
+    @GetMapping("/carts/{cartId}")
+    public ResponseEntity<Cart>  getAllCart(@PathVariable Long cartId) {
+        Cart cart = productsService.getAllCart(cartId);
+        return new ResponseEntity<>(cart, HttpStatus.OK);
     }
 
+
     //adding items to cart with cart id, list of items which are CartItemDto
-    //http://localhost:3000/api/products/{cartId}/cart-items
+    //http://localhost:3000/api/{cartId}/cart-items
     @PostMapping("{cartId}/cart-items")
     public ResponseEntity<Cart> addItemsToCart(@PathVariable Long cartId,
                                                @RequestBody List<CartItemDto> cartItemDtos) {
@@ -97,13 +102,21 @@ public class ProductController {
 
     //adding delivery options which, passing one delivery object one at a time
     //currently all delivery 3 options are saved in database
-    //http://localhost:3000/api/products/delivery
+    //http://localhost:3000/api/delivery
     @PostMapping("/delivery")
     public ResponseEntity<DeliveryOption> addNewDeliveryOption(
             @RequestBody DeliveryOption deliveryOption)
     {
         DeliveryOption savedDeliveryOption = productsService.addNewDeliveryOption(deliveryOption);
        return new ResponseEntity<>(savedDeliveryOption, HttpStatus.OK);
+    }
+
+    //getting all delivery options
+    //http://localhost:3000/api/delivery-options
+    @GetMapping("/delivery-options")
+    public ResponseEntity<List<DeliveryOption>> getAllDeliveryOptions() {
+        List<DeliveryOption> deliveryOptions = productsService.getAllDeliveryOptions();
+        return new ResponseEntity<>(deliveryOptions, HttpStatus.OK);
     }
 
     //to delete cart by id
@@ -113,5 +126,17 @@ public class ProductController {
         productsService.deleteCartById(cartId);
     }
 
+    //getting only items in cart by cart id
+
+    //http://localhost:3000/api/products/cart-items
+    //http://localhost:3000/api/products/cart-items?expand=product
+
+    @GetMapping("/cart-items")
+    public ResponseEntity<List<CartItemDto>> getAllCartItems(@RequestParam(required = false)
+                                                                 String expand) {
+        List <CartItemDto> cartItemDtoList = productsService.getItemsInCart(Long.parseLong("3"), expand);
+        return new ResponseEntity<>(cartItemDtoList, HttpStatus.OK);
+
+    }
 
 }
