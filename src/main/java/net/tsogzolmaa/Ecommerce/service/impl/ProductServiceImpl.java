@@ -23,7 +23,6 @@ import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -77,7 +76,7 @@ public class ProductServiceImpl implements ProductsService {
     }
 
     //addCartFromFile is not working atm
-    @Override
+
     public List<CartItemDto> addCartFromFile() throws IOException {
         // Path to your products.json file
         File file = new File("src/main/resources/cart.json");
@@ -96,80 +95,6 @@ public class ProductServiceImpl implements ProductsService {
 
     }
 
-    //to add items to cart give cart id with CartItemDto lists with 3 properties
-    //1. productId, 2. quantity, 3.deliveryOptionId
-    public Cart addItemsToCart(Long cartId, List<CartItemDto> cartItemDtos) {
-        // Retrieve the cart by its ID (or create a new one if it doesn't exist)
-        Cart cart = cartRepository.findById(cartId).orElse(new Cart());
-
-        // Loop through each CartItemDto
-        List<CartItem> cartItems = new ArrayList<>();
-
-        for (CartItemDto cartItemDto : cartItemDtos) {
-
-            // Convert UUID from String
-            String productId = cartItemDto.getProductId();
-            Long deliveryOptionId = cartItemDto.getDeliveryOptionId();
-
-            CartItem cartItem = cartItemMapper.mapToCartItem(cartItemDto);
-            // Fetch Product and DeliveryOption from DB using their IDs
-//            Product product = productsRepository.findById(productId)
-//                    .orElseThrow(() -> new RuntimeException("Product not found"));
-//
-//            DeliveryOption deliveryOption = deliveryOptionRepository.findById(deliveryOptionId)
-//                    .orElseThrow(() -> new RuntimeException("Delivery Option not found"));
-
-            // Create CartItem and set its properties
-//            CartItem cartItem = new CartItem();
-//            cartItem.setProduct(product);
-//            cartItem.setQuantity(cartItemDto.getQuantity());
-//            cartItem.setDeliveryOption(deliveryOption);
-
-            // Add the CartItem to the list
-            cartItems.add(cartItem);
-        }
-
-        // Add all CartItems to the Cart
-        cart.setItems(cartItems);
-
-        // Save Cart and CartItems to the database
-        cartRepository.save(cart);
-        cartItemRepository.saveAll(cartItems);  // Saves the list of CartItems
-
-        // Calculate total price for the cart
-        //cart.calculateTotalPrice();
-
-        return cart;
-    }
-
-    @Override
-    public Cart addNewCartById(Long cartId) {
-        Cart cart = cartRepository.findById(cartId).orElse(new Cart());
-        return cartRepository.save(cart);
-    }
-
-    @Override
-    public Cart getAllCart(Long cartId){
-        Cart cart = cartRepository.findById(cartId).orElse(new Cart());
-        return cart;
-    }
-
-    @Override
-    public List<CartItemDto> getItemsInCart(Long cartId, String expand) {
-        Cart cart = cartRepository.findById(cartId).orElse(new Cart());
-        List<CartItem> cartItems = cart.getItems();
-
-//        List<CartItem> cartItemList = cartItemDtoList.stream().map((oneCartItemDto)
-//                ->cartItemMapper.mapToCartItem(oneCartItemDto)).collect(Collectors.toList());
-
-
-        List<CartItemDto> cartItemDtoList = cartItems.stream()
-                .map((oneCartItem)
-                        -> cartItemMapper.mapToDto(oneCartItem, expand)).toList();
-        return cartItemDtoList;
-
-    }
-
     @Override
     public List<DeliveryOption> getAllDeliveryOptions() {
         List<DeliveryOption> deliveryOptions = deliveryOptionRepository.findAll();
@@ -181,11 +106,6 @@ public class ProductServiceImpl implements ProductsService {
 
         DeliveryOption savedDeliveryOption = deliveryOptionRepository.save(deliveryOption);
         return savedDeliveryOption;
-    }
-
-    @Override
-    public void deleteCartById(Long cartId) {
-        cartRepository.deleteById(cartId);
     }
 
 

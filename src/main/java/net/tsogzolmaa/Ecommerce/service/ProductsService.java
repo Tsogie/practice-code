@@ -18,22 +18,8 @@ public interface ProductsService {
 
     List<ProductDto> addProductsFromFile() throws IOException;
 
-    List<CartItemDto> addCartFromFile() throws IOException;
-
-    Cart addItemsToCart(Long cartId, List<CartItemDto> cartItemDtos);
-
-    Cart addNewCartById(Long cartId);
-
-    Cart getAllCart(Long cartId);
-
     DeliveryOption addNewDeliveryOption(DeliveryOption deliveryOption);
-
-    void deleteCartById(Long cartId);
-
-    List<CartItemDto> getItemsInCart(Long cartId, String expand);
 
     List<DeliveryOption> getAllDeliveryOptions();
 
-    //List<EmployeeDto> getAllEmployees();
-    //EmployeeDto createEmployee(EmployeeDto employeeDto);
 }
