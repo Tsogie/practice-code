@@ -29,4 +29,10 @@ public class OrderController {
         List<OrderDto> orderDtoList = orderService.getAllOrders(expand);
         return ResponseEntity.ok(orderDtoList);
     }
+
+    @PostMapping("/{cartId}")
+    public ResponseEntity<OrderDto> createOrder(@PathVariable Long cartId){
+        OrderDto dto = orderService.createOrder(cartId);
+        return  ResponseEntity.ok(dto);
+    }
 }

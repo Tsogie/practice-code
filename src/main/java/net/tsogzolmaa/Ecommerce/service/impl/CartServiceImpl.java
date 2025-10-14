@@ -13,22 +13,19 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 @Service
 public class CartServiceImpl implements CartService {
 
     private final CartRepository cartRepository;
-    private final ProductsRepository productRepo;
-    private final DeliveryOptionRepository deliveryRepo;
     private final CartItemMapper cartItemMapper;
     private final CartItemRepository  cartItemRepository;
 
-    public CartServiceImpl(ProductsRepository productRepo,
-                           DeliveryOptionRepository deliveryRepo, CartRepository cartRepository,
+    public CartServiceImpl(CartRepository cartRepository,
                            CartItemMapper cartItemMapper, CartItemRepository  cartItemRepository) {
-        this.productRepo = productRepo;
-        this.deliveryRepo = deliveryRepo;
+
         this.cartRepository = cartRepository;
         this.cartItemMapper = cartItemMapper;
         this.cartItemRepository = cartItemRepository;
@@ -58,10 +55,6 @@ public class CartServiceImpl implements CartService {
         Cart cart = cartRepository.findById(cartId).orElse(new Cart());
         List<CartItem> cartItems = cart.getItems();
 
-//        List<CartItem> cartItemList = cartItemDtoList.stream().map((oneCartItemDto)
-//                ->cartItemMapper.mapToCartItem(oneCartItemDto)).collect(Collectors.toList());
-
-
         List<CartItemDto> cartItemDtoList = cartItems.stream()
                 .map((oneCartItem)
                         -> cartItemMapper.mapToDto(oneCartItem, expand)).toList();
@@ -73,56 +66,24 @@ public class CartServiceImpl implements CartService {
     //1. productId, 2. quantity, 3.deliveryOptionId
     @Override
     public Cart addItemsToCart(Long cartId, List<CartItemDto> cartItemDtos) {
-        // Retrieve the cart by its ID (or create a new one if it doesn't exist)
+
         Cart cart = cartRepository.findById(cartId).orElse(new Cart());
 
-        // Loop through each CartItemDto
         List<CartItem> cartItems = new ArrayList<>();
-        BigDecimal subtotal = BigDecimal.ZERO;
-        BigDecimal deliveryTotal = BigDecimal.ZERO;
 
         for (CartItemDto cartItemDto : cartItemDtos) {
 
-            // Convert UUID from String
-            String productId = cartItemDto.getProductId();
-            Long deliveryOptionId = cartItemDto.getDeliveryOptionId();
-
             CartItem cartItem = cartItemMapper.mapToCartItem(cartItemDto);
-            // Fetch Product and DeliveryOption from DB using their IDs
-//            Product product = productsRepository.findById(productId)
-//                    .orElseThrow(() -> new RuntimeException("Product not found"));
-//
-//            DeliveryOption deliveryOption = deliveryOptionRepository.findById(deliveryOptionId)
-//                    .orElseThrow(() -> new RuntimeException("Delivery Option not found"));
 
-            // Create CartItem and set its properties
-//            CartItem cartItem = new CartItem();
-//            cartItem.setProduct(product);
-//            cartItem.setQuantity(cartItemDto.getQuantity());
-//            cartItem.setDeliveryOption(deliveryOption);
-
-            BigDecimal qty = BigDecimal.valueOf(cartItem.getQuantity());
-            BigDecimal productPrice = BigDecimal.valueOf(cartItem.getProduct().getPriceCents());
-            subtotal = subtotal.add(productPrice.multiply(qty));
-
-            BigDecimal deliveryPrice = BigDecimal.valueOf(cartItem.getDeliveryOption().getPriceCents());
-            deliveryTotal = deliveryTotal.add(deliveryPrice);
-            // Add the CartItem to the list
             cartItems.add(cartItem);
         }
 
-        BigDecimal tax = subtotal.multiply(BigDecimal.valueOf(0.20)); // example VAT
-        BigDecimal total = subtotal.add(tax).add(deliveryTotal);
-
-        // Add all CartItems to the Cart
         cart.setItems(cartItems);
-        //CartSummary calculatedCartSummary = calculateCartSummary(cartId);
-        //double totalPrice = Double.parseDouble(String.valueOf(calculatedCartSummary.getTotal()));
-        double totalPrice = Double.parseDouble(String.valueOf(total));
-        cart.setTotalPrice(totalPrice);
-        // Save Cart and CartItems to the database
+
+        cart.setTotalPrice(calculateCartSummary(cart.getId()).getTotalCostCents().doubleValue());
+
         cartRepository.save(cart);
-        cartItemRepository.saveAll(cartItems);  // Saves the list of CartItems
+        cartItemRepository.saveAll(cartItems);
 
         return cart;
     }
@@ -163,41 +124,8 @@ public class CartServiceImpl implements CartService {
                 orElseThrow( () -> new EntityNotFoundException("Cart not found"));
         List<CartItem> cartItemsIn = cartById.getItems();
 
-//        Set<String> productIds = cartItems.stream()
-//                .map(CartItemDto::getProductId)
-//                .collect(Collectors.toSet());
-//
-//        Set<Long> deliveryIds = cartItems.stream()
-//                .map(CartItemDto::getDeliveryOptionId)
-//                .collect(Collectors.toSet());
-
-        // bulk fetch
-//        Map<String, Product> products = productRepo.findAllById(productIds)
-//                .stream().collect(Collectors.toMap(Product::getId, p -> p));
-//        Map<Long, DeliveryOption> deliveries = deliveryRepo.findAllById(deliveryIds)
-//                .stream().collect(Collectors.toMap(DeliveryOption::getId, d -> d));
-
         BigDecimal subtotal = BigDecimal.ZERO;
         BigDecimal deliveryTotal = BigDecimal.ZERO;
-
-//        for (var item : cartItems) {
-//            Product p = products.get(item.getProductId());
-//            if (p == null) throw new EntityNotFoundException("Product not found: " + item.getProductId());
-//
-//            DeliveryOption d = deliveries.get(item.getDeliveryOptionId());
-//            if (d == null) throw new EntityNotFoundException("Delivery option not found: " + item.getDeliveryOptionId());
-//
-//            BigDecimal qty = BigDecimal.valueOf(item.getQuantity());
-//
-//            // product price (assuming p.getPriceCents() returns long or double)
-//            BigDecimal productPrice = BigDecimal.valueOf(p.getPriceCents());
-//            subtotal = subtotal.add(productPrice.multiply(qty));
-//
-//            // delivery price (assuming d.getPriceCents() returns long or double)
-//            BigDecimal deliveryPrice = BigDecimal.valueOf(d.getPriceCents());
-//            deliveryTotal = deliveryTotal.add(deliveryPrice);
-//
-//        }
 
         int totalItems = 0;
         for (var item : cartItemsIn) {
@@ -220,6 +148,17 @@ public class CartServiceImpl implements CartService {
         return new CartSummary(totalItems, subtotal, deliveryTotal, costBeforeTax, tax, total);
 
     }
+
+    @Override
+    public void deleteCartItemByProdId(Long cartId, String prodId) {
+        Cart cart = cartRepository.findById(cartId).orElse(new Cart());
+        List<CartItem> cartItems = cart.getItems();
+
+        cartItems.removeIf(cartItem -> cartItem.getProduct().getId().equals(prodId));
+
+        cartRepository.save(cart);
+    }
+
 
 }
 

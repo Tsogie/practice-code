@@ -51,7 +51,6 @@ public class ProductController {
             return ResponseEntity.notFound().build();
         }
 
-        // Return the image resource with proper content type
         return ResponseEntity.ok().body(resource);
     }
 

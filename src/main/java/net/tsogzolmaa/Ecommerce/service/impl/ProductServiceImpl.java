@@ -32,7 +32,6 @@ public class ProductServiceImpl implements ProductsService {
 
     private ProductsRepository productsRepository;
     private CartItemRepository cartItemRepository;
-    private CartRepository cartRepository;
     private DeliveryOptionRepository deliveryOptionRepository;
     private final ObjectMapper objectMapper;
     private final CartItemMapper cartItemMapper;
@@ -51,10 +50,9 @@ public class ProductServiceImpl implements ProductsService {
                 .map(ProductMapper::mapToProduct)  // Convert DTOs to entities
                 .toList();
 
-        // Save all products to the database
         productsRepository.saveAll(productList);
 
-        return productDtoList;  // Return the original ProductDto list for confirmation
+        return productDtoList;
 
     }
 

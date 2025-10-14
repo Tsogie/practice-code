@@ -84,4 +84,13 @@ public class CartController {
 
     }
 
+    //delet cart item by product id
+
+    @DeleteMapping("{cartId}/{prodId}")
+    public void deleteCartItemByProdId(@PathVariable Long cartId, @PathVariable String prodId) {
+
+        cartService.deleteCartItemByProdId(cartId, prodId);
+
+    }
+
 }//class

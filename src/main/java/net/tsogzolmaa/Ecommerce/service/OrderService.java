@@ -8,39 +8,40 @@ import net.tsogzolmaa.Ecommerce.entity.*;
 import net.tsogzolmaa.Ecommerce.mapper.OrderItemMapper;
 import net.tsogzolmaa.Ecommerce.mapper.OrderMapper;
 import net.tsogzolmaa.Ecommerce.repository.*;
+import net.tsogzolmaa.Ecommerce.service.impl.CartServiceImpl;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 
 @Service
 public class OrderService {
 
-    private final OrderItemRepository orderItemRepository;
+
     private final OrderRepository orderRepository;
-    private final ProductsRepository productsRepository;
     private final DeliveryOptionRepository deliveryOptionRepository;
-    private OrderItemMapper orderItemMapper;
+    private final OrderItemMapper orderItemMapper;
     private final CartRepository cartRepository;
-    private final CartItemRepository cartItemRepository;
+    private final CartService cartService;
 
 
-    public OrderService(OrderItemRepository orderItemRepository,
+    public OrderService(
                         OrderRepository orderRepository,
-                        ProductsRepository productsRepository,
                         OrderItemMapper orderItemMapper,
                         CartRepository cartRepository,
                         DeliveryOptionRepository deliveryOptionRepository,
-                        CartItemRepository cartItemRepository) {
-        this.orderItemRepository = orderItemRepository;
+                        CartService cartService) {
         this.orderRepository = orderRepository;
-        this.productsRepository = productsRepository;
         this.orderItemMapper = orderItemMapper;
         this.cartRepository = cartRepository;
         this.deliveryOptionRepository = deliveryOptionRepository;
-        this.cartItemRepository = cartItemRepository;
+        this.cartService = cartService;
     }
 
 
@@ -58,8 +59,6 @@ public class OrderService {
                         -> orderItemMapper.mapToOrderItem(oneOrderDtoItem, inOrder)).toList();
 
         inOrder.setProducts(orderItemList);
-
-        //orderItemRepository.saveAll(orderItemList);
 
         orderRepository.save(inOrder);
 
@@ -99,5 +98,44 @@ public class OrderService {
 
         cartRepository.save(cart);
 
+    }
+
+    //create order by cart id
+
+    public OrderDto createOrder(Long cartId){
+        Cart cart = cartRepository.findById(cartId).orElse(new Cart());
+
+        Order order = new Order();
+        order.setId(UUID.randomUUID().toString());
+        order.setOrderTimeMs(System.currentTimeMillis());
+
+        List<OrderItem> orderItems = new ArrayList<>();
+        CartSummary summary = cartService.calculateCartSummary(cartId);
+        BigDecimal total = summary.getTotalCostCents();
+        double priceCents = total.doubleValue();
+        order.setTotalCostCents(priceCents);
+        for (CartItem cartItem : cart.getItems()) {
+            OrderItem orderItem = new OrderItem();
+
+            orderItem.setOrder(order);
+            orderItem.setProduct(cartItem.getProduct());
+            orderItem.setQuantity(cartItem.getQuantity());
+
+            int deliveryDays = cartItem.getDeliveryOption().getDeliveryDays();
+            long estimatedDeliveryTimeMs = System.currentTimeMillis() + deliveryDays * 24L * 60 * 60 * 1000;
+
+            orderItem.setEstimatedDeliveryTimeMs(estimatedDeliveryTimeMs);
+
+            orderItems.add(orderItem);
+        }
+
+        order.setProducts(orderItems);
+        orderRepository.save(order);
+
+        cart.setItems(null);
+        cartRepository.save(cart);
+        //cartRepository.delete(cart);
+        String expand = "hi";
+        return OrderMapper.mapToDto(order, expand);
     }
 }

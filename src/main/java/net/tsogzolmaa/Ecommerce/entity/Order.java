@@ -7,7 +7,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.List;
-import java.util.UUID;
 
 @Entity
 @Table(name = "orders")
@@ -33,14 +32,9 @@ public class Order {
         this.totalCostCents = totalCostCents;
         this.products = null;
     }
-
-    //    @PrePersist
-//    public void generateId() {
-//        if (this.id == null) {
-//            this.id = UUID.randomUUID().toString();  // Generate UUID before persisting
-//        }
-//    }
-
 }
+
+
+
 
 

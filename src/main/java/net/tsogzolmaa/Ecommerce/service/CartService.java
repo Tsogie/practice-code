@@ -24,4 +24,5 @@ public interface CartService {
 
     CartSummary calculateCartSummary(Long cartId);
 
+    void deleteCartItemByProdId(Long cartId, String prodId);
 }

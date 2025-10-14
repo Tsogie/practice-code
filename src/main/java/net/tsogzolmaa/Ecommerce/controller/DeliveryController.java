@@ -41,7 +41,7 @@ public class DeliveryController {
         return new ResponseEntity<>(deliveryOptionDtos, HttpStatus.OK);
     }
 
-    @PostMapping("/{cartId}/update-delivery-option")
+    @PutMapping("/{cartId}")
     public void updateDeliveryOption(@PathVariable Long cartId, @RequestBody RequestToChangeDelivery request){
         orderService.updateDeliveryOption(cartId, request);
     }

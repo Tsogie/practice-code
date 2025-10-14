@@ -20,7 +20,8 @@ public class Cart {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER, orphanRemoval = true)
+    //@OneToMany(mappedBy = "cart", cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "cart_id")  // Cart reference in CartItem
     private List<CartItem> items;
 

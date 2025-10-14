@@ -11,7 +11,6 @@ import java.util.List;
 @Setter
 public class OrderDto {
 
-
     private String id;
     private Long orderTimeMs;
     private double totalCostCents;
