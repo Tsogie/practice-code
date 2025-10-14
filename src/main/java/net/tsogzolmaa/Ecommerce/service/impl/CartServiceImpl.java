@@ -124,9 +124,30 @@ public class CartServiceImpl implements CartService {
         cartRepository.save(cart);
         cartItemRepository.saveAll(cartItems);  // Saves the list of CartItems
 
+        return cart;
+    }
 
-        // Calculate total price for the cart
-        //cart.calculateTotalPrice();
+
+    //add one item to cart
+
+    @Override
+    public Cart addItemToCart(Long cartId, CartItemDto cartItemDto) {
+        // Retrieve the cart by its ID
+        Cart cart = cartRepository.findById(cartId).orElse(new Cart());
+
+        cart.getItems().forEach(cartItem -> {
+
+            if(cartItem.getProduct().getId().equals(cartItemDto.getProductId()) ) {
+                cart.getItems().remove(cartItem);
+                cartItemDto.setQuantity(cartItem.getQuantity() + cartItemDto.getQuantity());
+            }
+        });
+
+        CartItem foundCartItem = cartItemMapper.mapToCartItem(cartItemDto);
+        List<CartItem> itemsInCart = cart.getItems();
+        itemsInCart.add(foundCartItem);
+        cart.setItems(itemsInCart);
+        cartRepository.save(cart);
 
         return cart;
     }
@@ -134,9 +155,7 @@ public class CartServiceImpl implements CartService {
     @Override
     public CartSummary calculateCartSummary(Long cartId) {
         // gather ids
-        
         //cartId
-        
         //1.cart repo
         //2.get items
         
@@ -180,7 +199,9 @@ public class CartServiceImpl implements CartService {
 //
 //        }
 
+        int totalItems = 0;
         for (var item : cartItemsIn) {
+            totalItems = totalItems + item.getQuantity();
             //getting quantity of each product in this loop
             BigDecimal qty = BigDecimal.valueOf(item.getQuantity());
             BigDecimal productPrice = BigDecimal.valueOf(item.getProduct().getPriceCents());
@@ -191,10 +212,13 @@ public class CartServiceImpl implements CartService {
 
         }
 
-        BigDecimal tax = subtotal.multiply(BigDecimal.valueOf(0.20)); // example VAT
-        BigDecimal total = subtotal.add(tax).add(deliveryTotal);
+        BigDecimal costBeforeTax = subtotal.add(deliveryTotal);
+        BigDecimal tax = subtotal.multiply(BigDecimal.valueOf(0.10)); // example VAT
+        BigDecimal total = costBeforeTax.add(tax);
 
-        return new CartSummary(subtotal, tax, deliveryTotal, total);
+
+        return new CartSummary(totalItems, subtotal, deliveryTotal, costBeforeTax, tax, total);
+
     }
 
 }

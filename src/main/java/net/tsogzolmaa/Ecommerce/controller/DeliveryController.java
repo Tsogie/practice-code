@@ -1,7 +1,10 @@
 package net.tsogzolmaa.Ecommerce.controller;
 
 import lombok.AllArgsConstructor;
+import net.tsogzolmaa.Ecommerce.dto.DeliveryOptionDto;
+import net.tsogzolmaa.Ecommerce.dto.RequestToChangeDelivery;
 import net.tsogzolmaa.Ecommerce.entity.DeliveryOption;
+import net.tsogzolmaa.Ecommerce.service.OrderService;
 import net.tsogzolmaa.Ecommerce.service.ProductsService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +19,7 @@ import java.util.List;
 public class DeliveryController {
 
     private ProductsService productsService;
+    private OrderService orderService;
 
     //adding delivery options which, passing one delivery object one at a time
     //currently all delivery 3 options are saved in database
@@ -31,9 +35,15 @@ public class DeliveryController {
     //getting all delivery options
     //http://localhost:3000/api/delivery-options
     @GetMapping("/delivery-options")
-    public ResponseEntity<List<DeliveryOption>> getAllDeliveryOptions() {
-        List<DeliveryOption> deliveryOptions = productsService.getAllDeliveryOptions();
-        return new ResponseEntity<>(deliveryOptions, HttpStatus.OK);
+    public ResponseEntity<List<DeliveryOptionDto>> getAllDeliveryOptions(@RequestParam(required = false)
+                                                                          String expand) {
+        List<DeliveryOptionDto> deliveryOptionDtos = productsService.getAllDeliveryOptions(expand);
+        return new ResponseEntity<>(deliveryOptionDtos, HttpStatus.OK);
+    }
+
+    @PostMapping("/{cartId}/update-delivery-option")
+    public void updateDeliveryOption(@PathVariable Long cartId, @RequestBody RequestToChangeDelivery request){
+        orderService.updateDeliveryOption(cartId, request);
     }
 
 }

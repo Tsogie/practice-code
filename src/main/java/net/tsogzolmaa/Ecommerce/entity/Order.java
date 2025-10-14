@@ -18,21 +18,29 @@ import java.util.UUID;
 public class Order {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)  // Use GenerationType.AUTO or manually set the UUID
+    //@GeneratedValue(strategy = GenerationType.AUTO)  // Use GenerationType.AUTO or manually set the UUID
     private String id;  // Use UUID as the ID type
 
     private Long orderTimeMs;  // Order timestamp in milliseconds
-    private int totalCostCents;  // Total cost of the order in cents
+    private double totalCostCents;  // Total cost of the order in cents
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<OrderItem> products;  // List of order items (products in the order)
 
-    @PrePersist
-    public void generateId() {
-        if (this.id == null) {
-            this.id = UUID.randomUUID().toString();  // Generate UUID before persisting
-        }
+    public Order(String id, Long orderTimeMs, double totalCostCents) {
+        this.id = id;
+        this.orderTimeMs = orderTimeMs;
+        this.totalCostCents = totalCostCents;
+        this.products = null;
     }
+
+    //    @PrePersist
+//    public void generateId() {
+//        if (this.id == null) {
+//            this.id = UUID.randomUUID().toString();  // Generate UUID before persisting
+//        }
+//    }
+
 }
 
 

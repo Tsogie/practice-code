@@ -18,6 +18,8 @@ public interface CartService {
 
     Cart addItemsToCart(Long cartId, List<CartItemDto> cartItemDtos);
 
+    Cart addItemToCart(Long cartId, CartItemDto cartItemDto);
+
     List<CartItemDto> getItemsInCart(Long cartId, String expand);
 
     CartSummary calculateCartSummary(Long cartId);

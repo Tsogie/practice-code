@@ -21,7 +21,7 @@ public class CartItemMapper {
     public CartItemDto mapToDto(CartItem cartItem, String expand) {
 
             CartItemDto dto = new CartItemDto(
-                    cartItem.getId(),
+                    //cartItem.getId(),
                     cartItem.getProduct() != null ? cartItem.getProduct().getId() : null,  // Extract productId from Product entity
                     cartItem.getQuantity(),
                     cartItem.getDeliveryOption() != null ? cartItem.getDeliveryOption().getId() : null // Extract deliveryOptionId from DeliveryOption entity
@@ -55,11 +55,10 @@ public class CartItemMapper {
                 .orElseThrow(() -> new RuntimeException("Product not found"));
 
         // Fetch the DeliveryOption entity using deliveryOptionId from DTO
-        DeliveryOption deliveryOption = deliveryOptionRepository.findById(cartItemDto.getDeliveryOptionId())
-                .orElseThrow(() -> new RuntimeException("DeliveryOption not found"));
+        Long id = cartItemDto.getDeliveryOptionId();
+        DeliveryOption deliveryOption = deliveryOptionRepository.findById(id).orElseThrow(() -> new RuntimeException("Delivery option not found"));
 
         return new CartItem(
-            cartItemDto.getId(),
             product,  // Set the actual Product entity
             cartItemDto.getQuantity(),
             deliveryOption  // Set the actual DeliveryOption entity

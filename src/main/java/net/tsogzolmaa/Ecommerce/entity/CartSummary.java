@@ -15,8 +15,10 @@ import java.math.BigDecimal;
 public class CartSummary {
 
     //return new CartSummary(subtotal, tax, deliveryTotal, total);
-    private BigDecimal subtotal;
-    private BigDecimal tax;
-    private BigDecimal deliveryTotal;
-    private BigDecimal total;
+    private int totalItems;
+    private BigDecimal productCostCents;
+    private BigDecimal shippingCostCents;
+    private BigDecimal totalCostBeforeTaxCents;
+    private BigDecimal taxCents;
+    private BigDecimal totalCostCents;
 }

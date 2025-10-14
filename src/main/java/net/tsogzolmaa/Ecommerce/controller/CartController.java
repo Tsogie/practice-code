@@ -56,6 +56,14 @@ public class CartController {
         return new ResponseEntity<>(savedCart, HttpStatus.OK);
     }
 
+    //adding one item to cart
+    @PostMapping("{cartId}/cart-item")
+    public ResponseEntity<Cart> addItemToCart(@PathVariable Long cartId,
+                                               @RequestBody CartItemDto cartItemDto) {
+        Cart savedCart = cartService.addItemToCart(cartId, cartItemDto);
+        return new ResponseEntity<>(savedCart, HttpStatus.OK);
+    }
+
     //to delete cart by id
 
     @DeleteMapping("carts/{cartId}")

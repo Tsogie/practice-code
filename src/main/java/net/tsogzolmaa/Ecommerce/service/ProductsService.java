@@ -1,6 +1,7 @@
 package net.tsogzolmaa.Ecommerce.service;
 
 import net.tsogzolmaa.Ecommerce.dto.CartItemDto;
+import net.tsogzolmaa.Ecommerce.dto.DeliveryOptionDto;
 import net.tsogzolmaa.Ecommerce.dto.ProductDto;
 import net.tsogzolmaa.Ecommerce.entity.Cart;
 import net.tsogzolmaa.Ecommerce.entity.DeliveryOption;
@@ -20,6 +21,6 @@ public interface ProductsService {
 
     DeliveryOption addNewDeliveryOption(DeliveryOption deliveryOption);
 
-    List<DeliveryOption> getAllDeliveryOptions();
+    List<DeliveryOptionDto> getAllDeliveryOptions(String expand);
 
 }

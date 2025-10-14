@@ -29,6 +29,10 @@ public class CartItem {
     @JoinColumn(name = "delivery_option_id")
     private DeliveryOption deliveryOption;  // Foreign Key reference to DeliveryOption
 
-
+    public CartItem(Product product, int quantity, DeliveryOption deliveryOption) {
+        this.product = product;
+        this.quantity = quantity;
+        this.deliveryOption = deliveryOption;
+    }
 }
 

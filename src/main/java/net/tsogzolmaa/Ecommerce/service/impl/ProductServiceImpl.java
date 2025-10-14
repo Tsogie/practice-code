@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import net.tsogzolmaa.Ecommerce.dto.CartItemDto;
+import net.tsogzolmaa.Ecommerce.dto.DeliveryOptionDto;
 import net.tsogzolmaa.Ecommerce.dto.ProductDto;
 import net.tsogzolmaa.Ecommerce.entity.Cart;
 import net.tsogzolmaa.Ecommerce.entity.CartItem;
@@ -96,9 +97,31 @@ public class ProductServiceImpl implements ProductsService {
     }
 
     @Override
-    public List<DeliveryOption> getAllDeliveryOptions() {
+    public List<DeliveryOptionDto> getAllDeliveryOptions(String expand) {
+
         List<DeliveryOption> deliveryOptions = deliveryOptionRepository.findAll();
-        return deliveryOptions;
+        boolean includeEstimatedTime = "estimatedDeliveryTime".equalsIgnoreCase(expand);
+
+
+        List<DeliveryOptionDto> deliveryOptionDtoList = deliveryOptions.stream()
+                .map(option -> {
+                    DeliveryOptionDto dto = new DeliveryOptionDto();
+                    dto.setId(option.getId());
+                    dto.setPriceCents(option.getPriceCents());
+                    dto.setDeliveryDays(option.getDeliveryDays());
+
+                    if (includeEstimatedTime) {
+                        long estimatedTimeMs = System.currentTimeMillis() +
+                                option.getDeliveryDays() * 24L * 60 * 60 * 1000;
+                        dto.setEstimatedDeliveryTimeMs(estimatedTimeMs);
+
+                    }
+
+                    return dto;
+                })
+                .collect(Collectors.toList());
+
+        return deliveryOptionDtoList;
     }
 
     @Override

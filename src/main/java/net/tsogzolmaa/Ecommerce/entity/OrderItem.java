@@ -26,7 +26,15 @@ public class OrderItem {
     @JoinColumn(name = "product_id")
     private Product product;  // Reference to the Product
 
-    private int quantity;  // Quantity of this product in the order
-    private Long estimatedDeliveryTimeMs;  // Estimated delivery time for this product
+    private int quantity;
+    private Long estimatedDeliveryTimeMs;
+
+    public OrderItem(Long id, Product product, int quantity, Long estimatedDeliveryTimeMs) {
+        this.id = id;
+        this.order = null;
+        this.product = product;
+        this.quantity = quantity;
+        this.estimatedDeliveryTimeMs = estimatedDeliveryTimeMs;
+    }
 }
 
