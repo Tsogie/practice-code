@@ -1,22 +1,51 @@
-//npmimport dayjs from 'dayjs';
 import axios from 'axios';
-//port dayjs from 'dayjs';
 import { useState, useEffect } from 'react';
-import { formatMoney } from '../../utils/money';
 import { CheckoutHeader } from './CheckoutHeader';
+import { OrderSummary } from './OrderSummary';
+import { PaymentSummary } from './PaymentSummary';
 import './CheckoutPage.css';
 
-export function CheckoutPage({ cart }){
+export function CheckoutPage({ cart, loadCart }){
+
+    //const [cart, setCart] = useState(initialCart);
 
     const[deliveryOptions, setDeliveryOptions] = useState([]);
+    const[paymentSummary, setPaymentSummary] = useState(null);
 
     useEffect(() => {
 
-      axios.get('/api/delivery-options').then((response) => {
+      axios.get('/api/delivery-options?expand=estimatedDeliveryTime').then((response) => {
         setDeliveryOptions(response.data);
       });
 
-    }, []);
+      axios.get('/api/4').then((response) => {
+        setPaymentSummary(response.data);
+      });
+
+    }, [cart]);
+
+    // function handleDeliveryOptionChange(productId, newDeliveryOptionId) {
+    //   // 1. Update cart locally
+    //   const updatedCart = cart.map((item) =>
+    //     item.productId === productId
+    //       ? { ...item, deliveryOptionId: newDeliveryOptionId }
+    //       : item
+    //   );
+    //   setCart(updatedCart);
+
+    //   // 2. Send POST request to backend to update delivery option and fetch updated summary
+    //   axios.post('/api/4/update-delivery-option', {
+    //     productId,
+    //     deliveryOptionId: newDeliveryOptionId
+    //   }).then(() => {
+    //     // 3. Re-fetch updated payment summary
+    //     axios.get('/api/4').then((response) => {
+    //       setPaymentSummary(response.data);
+    //     });
+    //   });
+    // }
+
+
 
     return (
       <>
@@ -30,122 +59,17 @@ export function CheckoutPage({ cart }){
 
           <div className="checkout-grid">
 
-            <div className="order-summary">
-              
-              {cart.map((cartItem) => {
-                // const selectedDeliveryOption = deliveryOptions
-                // .find((deliveryOption) => {
-                //   return deliveryOption.is === cartItem.deliveryOptionId;
-                // });
-                return(
-                  <div key = {cartItem.productId} className="cart-item-container">
-                    <div className="delivery-date">
-                      Delivery date: Tuesday, June 21
-                    </div>
+            <OrderSummary cart={cart} deliveryOptions={deliveryOptions} loadCart={loadCart} />
 
-                    <div className="cart-item-details-grid">
-                      <img className="product-image"
-                        src={cartItem.product.image} />
-
-                      <div className="cart-item-details">
-                        <div className="product-name">
-                          {
-                            cartItem.product.name
-                          }
-                        </div>
-                        <div className="product-price">
-                          {formatMoney(cartItem.product.priceCents)}
-                        </div>
-                        <div className="product-quantity">
-                          <span>
-                            Quantity: <span className="quantity-label">{cartItem.quantity}</span>
-                          </span>
-                          <span className="update-quantity-link link-primary">
-                            Update
-                          </span>
-                          <span className="delete-quantity-link link-primary">
-                            Delete
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="delivery-options">
-                        <div className="delivery-options-title">
-                          Choose a delivery option:
-                            {deliveryOptions.map((deliveryOption) => {
-                              let priceString = 'FREE Shipping';
-                              if(deliveryOption.priceCents > 0){
-                                priceString = `${formatMoney(deliveryOption.priceCents)} - Shipping`;
-                              }
-                              return(
-                               <div key={deliveryOption.id} className="delivery-option">
-                                <input type="radio" 
-                                  checked={deliveryOption.id === cartItem.deliveryOptionId}
-                                  className="delivery-option-input"
-                                  name={`delivery-option-${cartItem.productId}`} />
-                                <div>
-                                  <div className="delivery-option-date">
-                                    Tuesday, June 21
-                                  </div>
-                                  <div className="delivery-option-price">
-                                    {priceString}
-                                  </div>
-                                </div>
-                              </div> 
-                              );     
-
-                            }
-
-                          )}
-                            
-      
-                        </div>
-                      </div>
-
-                    </div>
-                  </div>
-                );
-              })}
-
-            </div>
-
-            <div className="payment-summary">
-                <div className="payment-summary-title">
-                  Payment Summary
-                </div>
-
-                <div className="payment-summary-row">
-                  <div>Items (3):</div>
-                  <div className="payment-summary-money">$42.75</div>
-                </div>
-
-                <div className="payment-summary-row">
-                  <div>Shipping &amp; handling:</div>
-                  <div className="payment-summary-money">$4.99</div>
-                </div>
-
-                <div className="payment-summary-row subtotal-row">
-                  <div>Total before tax:</div>
-                  <div className="payment-summary-money">$47.74</div>
-                </div>
-
-                <div className="payment-summary-row">
-                  <div>Estimated tax (10%):</div>
-                  <div className="payment-summary-money">$4.77</div>
-                </div>
-
-                <div className="payment-summary-row total-row">
-                  <div>Order total:</div>
-                  <div className="payment-summary-money">$52.51</div>
-                </div>
-
-                <button className="place-order-button button-primary">
-                  Place your order
-                </button>
-            </div>
+            <PaymentSummary paymentSummary={paymentSummary} loadCart={loadCart} />
 
           </div>
+
+
         </div>
+
+
+
       </>
     );
 }
