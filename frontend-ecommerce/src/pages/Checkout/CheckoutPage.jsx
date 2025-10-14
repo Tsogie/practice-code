@@ -5,9 +5,9 @@ import { OrderSummary } from './OrderSummary';
 import { PaymentSummary } from './PaymentSummary';
 import './CheckoutPage.css';
 
-export function CheckoutPage({ cart: initialCart }){
+export function CheckoutPage({ cart, loadCart }){
 
-    const [cart, setCart] = useState(initialCart);
+    //const [cart, setCart] = useState(initialCart);
 
     const[deliveryOptions, setDeliveryOptions] = useState([]);
     const[paymentSummary, setPaymentSummary] = useState(null);
@@ -22,28 +22,28 @@ export function CheckoutPage({ cart: initialCart }){
         setPaymentSummary(response.data);
       });
 
-    }, []);
+    }, [cart]);
 
-    function handleDeliveryOptionChange(productId, newDeliveryOptionId) {
-      // 1. Update cart locally
-      const updatedCart = cart.map((item) =>
-        item.productId === productId
-          ? { ...item, deliveryOptionId: newDeliveryOptionId }
-          : item
-      );
-      setCart(updatedCart);
+    // function handleDeliveryOptionChange(productId, newDeliveryOptionId) {
+    //   // 1. Update cart locally
+    //   const updatedCart = cart.map((item) =>
+    //     item.productId === productId
+    //       ? { ...item, deliveryOptionId: newDeliveryOptionId }
+    //       : item
+    //   );
+    //   setCart(updatedCart);
 
-      // 2. Send POST request to backend to update delivery option and fetch updated summary
-      axios.post('/api/4/update-delivery-option', {
-        productId,
-        deliveryOptionId: newDeliveryOptionId
-      }).then(() => {
-        // 3. Re-fetch updated payment summary
-        axios.get('/api/4').then((response) => {
-          setPaymentSummary(response.data);
-        });
-      });
-    }
+    //   // 2. Send POST request to backend to update delivery option and fetch updated summary
+    //   axios.post('/api/4/update-delivery-option', {
+    //     productId,
+    //     deliveryOptionId: newDeliveryOptionId
+    //   }).then(() => {
+    //     // 3. Re-fetch updated payment summary
+    //     axios.get('/api/4').then((response) => {
+    //       setPaymentSummary(response.data);
+    //     });
+    //   });
+    // }
 
 
 
@@ -59,7 +59,7 @@ export function CheckoutPage({ cart: initialCart }){
 
           <div className="checkout-grid">
 
-            <OrderSummary cart={cart} deliveryOptions={deliveryOptions} onDeliveryOptionChange={handleDeliveryOptionChange}/>
+            <OrderSummary cart={cart} deliveryOptions={deliveryOptions} loadCart={loadCart} />
 
             <PaymentSummary paymentSummary={paymentSummary} />
 
