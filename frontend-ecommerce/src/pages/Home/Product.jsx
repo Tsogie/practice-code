@@ -11,7 +11,7 @@ export function Product({ oneProduct, loadCart }){
                 await axios.post('/api/4/cart-item', {
                     productId: oneProduct.id,
                     quantity: quantity,
-                    deliveryOptionId: 2,
+                    deliveryOptionId: 1,
                 });
 
                 await loadCart();

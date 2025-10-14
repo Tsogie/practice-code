@@ -1,7 +1,7 @@
 import dayjs from 'dayjs';
 import { formatMoney } from '../../utils/money';
 
-export function OrderSummary({ cart, deliveryOptions }){
+export function OrderSummary({ cart, deliveryOptions, onDeliveryOptionChange }){
     return(
         <div className="order-summary">
             
@@ -59,7 +59,9 @@ export function OrderSummary({ cart, deliveryOptions }){
                             <input type="radio" 
                                 checked={deliveryOption.id === cartItem.deliveryOptionId}
                                 className="delivery-option-input"
-                                name={`delivery-option-${cartItem.productId}`} />
+                                name={`delivery-option-${cartItem.productId}`}
+                                onChange={() => onDeliveryOptionChange(cartItem.productId, deliveryOption.id)}
+                                 />
                             <div>
                                 <div className="delivery-option-date">
                                 {dayjs(deliveryOption.estimatedDeliveryTimeMs).format('dddd, MMMM D')}
